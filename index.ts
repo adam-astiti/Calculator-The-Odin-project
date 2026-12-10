@@ -61,8 +61,10 @@ const Calculator = {
   secondNumber: 0,
   mathOperator: "",
   state: 0,
-  firstPeriod: 0,
-  secondPeriod: 0,
+  firstPeriod: false,
+  secondPeriod: false,
+  isFirstStateHaveNumber: false,
+  isSecondStateHaveNumber: false,
 
   numbers: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
   mathOperatorArray: ["+", "-", "x", "÷"],
@@ -105,9 +107,9 @@ const Calculator = {
     this.firstNumber = 0;
     this.secondNumber = 0;
     this.state = 0;
-    this.mathOperator = 0;
-    this.firstPeriod = 0;
-    this.secondPeriod = 0
+    this.mathOperator = '';
+    this.firstPeriod = false;
+    this.secondPeriod = false;
     this.status()
   },
   
@@ -155,26 +157,32 @@ const Calculator = {
         break;
       case inputType == "period" && action == "insert" && this.state == 0:
         if (!this.firstPeriod) {
-          this.firstPeriod = this.firstPeriod + 1;
-        } else if (this.firstPeriod == 1) return;
+          this.firstPeriod = true;
+        } else if (this.firstPeriod) return;
         break;
       case inputType == "period" && action == "insert" && this.state == 1:
         if (!this.secondPeriod) {
-          this.secondPeriod = this.secondPeriod + 1;
-        } else if (this.secondPeriod == 1)
+          this.secondPeriod = true;
+        } else if (this.secondPeriod)
           return;
           break;
       case inputType == "period" && action == "delete" && this.state == 0:
         if (this.firstPeriod) {
-          this.firstPeriod = this.firstPeriod - 1;
+          this.firstPeriod = false;
         } else if (!this.firstPeriod) return;
         break;
       case inputType == "period" && action == "delete" && this.state == 1:
         if (this.secondPeriod) {
-          this.secondPeriod = this.secondPeriod - 1;
+          this.secondPeriod = false;
         } else if (!this.secondPeriod) {
           return;
         }
+      case inputType == 'number' && action == 'insert' && this.state == 0:
+        this.isFirstStateHaveNumber = true;
+        break;
+      case inputType == 'number' && action == 'insert' && this.state == 1:
+        this.isSecondStateHaveNumber = true; 
+        break;
     }
   },
 
@@ -206,15 +214,15 @@ const Calculator = {
     } else if (this.checkInputTypes(input) == "equal") {
       this.updateValue(input, "insert");
       this.screen.value = this.firstNumber.toFixed(2);
-      this.secondPeriod = 0;
+      this.secondPeriod = false;
       if (this.screen.value.indexOf(".") !== 0) {
-        this.firstPeriod = 1;
+        this.firstPeriod = true;
       }
     } else if (this.checkInputTypes(input) == "period") {
-      if (this.state == 0 && this.firstPeriod == 0) {
+      if (this.state == 0 && !this.firstPeriod) {
         this.screen.value = this.screen.value + input;
         this.updateValue(input, "insert");
-      } else if (this.state == 1 && this.secondPeriod == 0) {
+      } else if (this.state == 1 && !this.secondPeriod) {
         this.screen.value = this.screen.value + input;
         this.updateValue(input, "insert");
       }
@@ -298,3 +306,14 @@ Calculator.screen.value = "";
  +/- harus berperilaku memberi - di awal angka namun 
  jika value sebelumnya adalah - maka harus menghapus -;
  * */
+
+let nam = '-24+35%'
+
+
+  let ar = []
+Calculator.mathOperatorArray.forEach((x:string) => {
+  let ev = nam.includes(x)
+  if(ev) ar.push(x);
+})
+
+  console.log(ar);
