@@ -61,8 +61,10 @@ const Calculator = {
   secondNumber: 0,
   mathOperator: "",
   state: 0,
+  firstPeriod: 0,
+  secondPeriod: 0,
 
-  numbers: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "."],
+  numbers: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
   mathOperatorArray: ["+", "-", "x", "÷"],
   operationalOperator: ["AC", "Del"],
   numberModificationOperator: ["%", "+/-"],
@@ -91,6 +93,8 @@ const Calculator = {
         return "operationalOperator";
       case input == "=":
         return "equal";
+      case input == ".":
+        return "period";
       default:
         null;
     }
@@ -98,13 +102,27 @@ const Calculator = {
 
   clear() {
     this.screen.value = "";
+    this.firstNumber = 0;
+    this.secondNumber = 0;
+    this.state = 0;
+    this.mathOperator = 0;
+    this.firstPeriod = 0;
+    this.secondPeriod = 0
+    this.status()
   },
-
+  
   delete() {
     let textLength = this.screen.value.length;
     this.updateValue(this.screen.value.slice(-1), "delete");
     this.screen.value = this.screen.value.slice(0, textLength - 1);
+    this.status()
   },
+  
+  status() {
+    console.log(`state: ${this.state}`)
+    console.log(`firstPeriod: ${this.firstPeriod}`)
+    console.log(`secondPeriod: ${this.secondPeriod}`)
+  }
 
   updateValue(input: string, action) {
     let inputType = this.checkInputTypes(input);
@@ -135,6 +153,28 @@ const Calculator = {
         this.firstNumber = result;
         this.secondNumber = 0;
         break;
+      case inputType == "period" && action == "insert" && this.state == 0:
+        if (!this.firstPeriod) {
+          this.firstPeriod = this.firstPeriod + 1;
+        } else if (this.firstPeriod == 1) return;
+        break;
+      case inputType == "period" && action == "insert" && this.state == 1:
+        if (!this.secondPeriod) {
+          this.secondPeriod = this.secondPeriod + 1;
+        } else if (this.secondPeriod == 1)
+          return;
+          break;
+      case inputType == "period" && action == "delete" && this.state == 0:
+        if (this.firstPeriod) {
+          this.firstPeriod = this.firstPeriod - 1;
+        } else if (!this.firstPeriod) return;
+        break;
+      case inputType == "period" && action == "delete" && this.state == 1:
+        if (this.secondPeriod) {
+          this.secondPeriod = this.secondPeriod - 1;
+        } else if (!this.secondPeriod) {
+          return;
+        }
     }
   },
 
@@ -142,7 +182,8 @@ const Calculator = {
     if (
       this.checkInputTypes(input) &&
       this.checkInputTypes(input) !== "equal" &&
-      this.checkInputTypes(input) !== "operationalOperator"
+      this.checkInputTypes(input) !== "operationalOperator" &&
+      this.checkInputTypes(input) !== "period"
     ) {
       if (!this.screen.value) {
         if (this.checkInputTypes(input) == "mathOperator" || input == "%")
@@ -164,8 +205,21 @@ const Calculator = {
       }
     } else if (this.checkInputTypes(input) == "equal") {
       this.updateValue(input, "insert");
-      this.screen.value = this.firstNumber;
+      this.screen.value = this.firstNumber.toFixed(2);
+      this.secondPeriod = 0;
+      if (this.screen.value.indexOf(".") !== 0) {
+        this.firstPeriod = 1;
+      }
+    } else if (this.checkInputTypes(input) == "period") {
+      if (this.state == 0 && this.firstPeriod == 0) {
+        this.screen.value = this.screen.value + input;
+        this.updateValue(input, "insert");
+      } else if (this.state == 1 && this.secondPeriod == 0) {
+        this.screen.value = this.screen.value + input;
+        this.updateValue(input, "insert");
+      }
     }
+  this.status();
   },
 };
 // try to show the input first
@@ -206,3 +260,11 @@ Calculator.buttonContainer.addEventListener("click", (event) => {
  * */
 
 Calculator.screen.value = "";
+
+/*
+ 1. logika titik, jika state = 0 maka input period akan menambah first period jika
+ state = 1  maka input period akan menambah secondPeriod.
+ 2. jika state = 0 maka tiap input period akan mengecek firstPeriod. firstPeriod
+ jika firstPeriod = 1 maka input di tolak. begitu pula secondPeriod
+ 3. menghapus period akan mengurangi first atau secondPeriod
+ * */
