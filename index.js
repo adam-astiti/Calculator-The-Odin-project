@@ -237,6 +237,7 @@ Calculator.buttonContainer.addEventListener("click", (event) => {
     else
         Calculator.addScreenText(input);
 });
+Calculator.screen.value = "";
 /*
  udah berhasil nampilin. terus gimana aku memastikan bahwa operator tidak diletakkan di awal?
 
@@ -259,11 +260,37 @@ Calculator.buttonContainer.addEventListener("click", (event) => {
  state kedua (inpur secondValue)
  
  * */
-Calculator.screen.value = "";
 /*
  1. logika titik, jika state = 0 maka input period akan menambah first period jika
  state = 1  maka input period akan menambah secondPeriod.
  2. jika state = 0 maka tiap input period akan mengecek firstPeriod. firstPeriod
  jika firstPeriod = 1 maka input di tolak. begitu pula secondPeriod
  3. menghapus period akan mengurangi first atau secondPeriod
+ * */
+/*
+ logika %
+ 1. % harus berada di akhir angka
+ - % tidak boleh didepan angka. perlu memasukkan logic ini pada inputvalue
+ 2. setelah % tidak boleh ngetik angka lagi pada satu stage yang sama
+ - perlu membuat variable yang menandai tiap % di input pada tiap stage
+ - delete % harus mengubah variable penanda % ke kondisi default 0;
+ - membuat padatan input pada number jika ada % maka tidak boleh mengetik sebelum berpindah stage
+ 3. butuh logika untuk memparsing angka untuk memisahkan dari %
+ - deteksi adanya % dalam angka dengan membaca variable penanda
+ - memanggil fungsi yang memisahkan % dari angka dan
+ - membagi angka dengan 100
+ - baru masukkan ke variable firstvalue atau second value
+ * */
+/*
+ logika +/-
+ bagaimana memisahkan - sebagai operator dan - sebagai nilai negatif
+ - harusnya bisa dari input karena value dari tombol - dan +/- berbeda
+ memperlakukan - sebagai operator spesial
+ jika screen value dimulai dari - maka operator harusnya
+ dideteksi dari index operator setelah - pertama
+ - didepan angka harus bertindak sebagai pengali angka dengan -1
+ - tidak perlu diparsing karena langsung dideteksi sebagai bagian dari angka
+ tapi bagaimana cara agar = tidak memproses nilai yang berisi - saja?
+ +/- harus berperilaku memberi - di awal angka namun
+ jika value sebelumnya adalah - maka harus menghapus -;
  * */
