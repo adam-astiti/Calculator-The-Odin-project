@@ -31,22 +31,178 @@
 
  maybe we can use object to save variable, function/method, and dom object 
  * */
-// create calculator object that contain 
+// create calculator object that contain
 // 1. all dom element that is needed (buttonContainer, screen, equalbutton, clear, del)
 // 2. variable
 // 3. functions
 
+// interface Calculator {
+//   buttonContainer: HTMLDivElement,
+//   screen: HTMLInputElement,
+//   equalButton: HTMLButtonElement,
+//   clearButton: HTMLButtonElement,
+//   deleteButton: HTMLButtonElement,
+//   negativeButton: HTMLButtonElement,
+//   mathOperatorArray: string[],
+//   operationalOperator: string[],
+//   numberModificationOperator: string[],
+//   screenText: string,
+//   clear: Function,
+// }
+
 const Calculator = {
-  buttonContainer: document.getElementById('#buttonContainer'),
-  screen: document.getElementById('screen'),
-  equalButton: document.getElementById('equal'),
-  clearButton: document.getElementById('clear'),
-  deleteButton: document.getElementById('delete'),
-  negativeButton: document.getElementById('negative'),
-  mathOperatorArray: ['+', '-', 'x', '÷'],
-  operationalOperator: ['AC', 'Del'],
-  numberModificationOperator: ['%', '+/-'],
-  screenText: screen.value;
-  clear: function(){this.screenText = ''},
-  addScreenText: function(input: string){this.screenText = this.screenText + input},
-}
+  buttonContainer: document.getElementById("buttonContainer"),
+  screen: document.getElementById("screen"),
+  equalButton: document.getElementById("equal"),
+  clearButton: document.getElementById("clear"),
+  deleteButton: document.getElementById("delete"),
+  negativeButton: document.getElementById("negative"),
+  firstNumber: 0,
+  secondNumber: 0,
+  mathOperator: "",
+  state: 0,
+
+  numbers: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "."],
+  mathOperatorArray: ["+", "-", "x", "÷"],
+  operationalOperator: ["AC", "Del"],
+  numberModificationOperator: ["%", "+/-"],
+
+  //calculation
+  calculation: function () {
+    switch (true) {
+      case this.mathOperator == "+":
+        return this.firstNumber + this.secondNumber;
+      case this.mathOperator == "-":
+        return this.firstNumber - this.secondNumber;
+      case this.mathOperator == "x":
+        return this.firstNumber * this.secondNumber;
+      case this.mathOperator == "÷":
+        return this.firstNumber / this.secondNumber;
+    }
+  },
+
+  checkInputTypes(input: string): string | null | undefined {
+    switch (true) {
+      case this.numbers.includes(input):
+        return "number";
+      case this.mathOperatorArray.includes(input):
+        return "mathOperator";
+      case this.operationalOperator.includes(input):
+        return "operationalOperator";
+      case input == "=":
+        return "equal";
+      default:
+        null;
+    }
+  },
+
+  clear() {
+    this.screen.value = "";
+  },
+
+  delete() {
+    let textLength = this.screen.value.length;
+    this.updateValue(this.screen.value.slice(-1), "delete");
+    this.screen.value = this.screen.value.slice(0, textLength - 1);
+  },
+
+  updateValue(input: string, action) {
+    let inputType = this.checkInputTypes(input);
+    switch (true) {
+      case inputType == "mathOperator" && action == "insert":
+        this.firstNumber = Number(this.screen.value);
+        this.mathOperator = input;
+        console.log(`firstNumber: ${this.firstNumber}`);
+        console.log(`mathOperator: ${this.mathOperator}`);
+        break;
+      case inputType == "mathOperator" && action == "delete":
+        this.mathOperator = "";
+        this.state = this.state - 1;
+        console.log(`firstNumber: ${this.firstNumber}`);
+        console.log(`mathOperator: ${this.mathOperator}`);
+        break;
+      case inputType == "equal" && action == "insert":
+        this.state = 0;
+        let mathOperatorIndex = this.screen.value.indexOf(this.mathOperator);
+        let secondNumberText = this.screen.value.slice(mathOperatorIndex + 1);
+        this.secondNumber = Number(secondNumberText);
+        console.log(`firstNumber: ${this.firstNumber}`);
+        console.log(`mathOperator: ${this.mathOperator}`);
+        console.log(`secondNumber: ${this.secondNumber}`);
+        let result = this.calculation();
+        this.mathOperator = "";
+        console.log(`result: ${result}`);
+        this.firstNumber = result;
+        this.secondNumber = 0;
+        break;
+    }
+  },
+
+  addScreenText(input: string) {
+    if (
+      this.checkInputTypes(input) &&
+      this.checkInputTypes(input) !== "equal" &&
+      this.checkInputTypes(input) !== "operationalOperator"
+    ) {
+      if (!this.screen.value) {
+        if (this.checkInputTypes(input) == "mathOperator" || input == "%")
+          return;
+        this.screen.value = this.screen.value + input;
+      } else {
+        if (this.checkInputTypes(input) == "mathOperator") {
+          if (this.state) {
+            console.log("cannot add another math operation");
+            console.log(`state: ${this.state}`);
+          } else {
+            this.state = this.state + 1;
+            this.updateValue(input, "insert");
+            this.screen.value = this.screen.value + input;
+          }
+        } else if (this.checkInputTypes(input) == "number") {
+          this.screen.value = this.screen.value + input;
+        }
+      }
+    } else if (this.checkInputTypes(input) == "equal") {
+      this.updateValue(input, "insert");
+      this.screen.value = this.firstNumber;
+    }
+  },
+};
+// try to show the input first
+
+Calculator.buttonContainer.addEventListener("click", (event) => {
+  let input = event.target.value;
+  if (Calculator.operationalOperator.includes(input)) {
+    if (input == "AC") {
+      Calculator.clear();
+    } else if (input == "Del") {
+      Calculator.delete();
+    }
+  } else Calculator.addScreenText(input);
+});
+
+/*
+ udah berhasil nampilin. terus gimana aku memastikan bahwa operator tidak diletakkan di awal?
+
+ logic. 
+ number pertama didefinisikan sebagai number 
+ persen operator hanya bisa dipanggil sekali setelah number pertama dan setelah number kedua(bukan diantara number).
+ . operator dapat dipanggil diantara number atau sebelum number
+ - operator hanya dapat dipanggil sebelum number pertama dan number kedua 
+ number pertama didefinisikan setelah operator di input. namun ketika math operator di delete maka number pertama di definisikan ulang
+ number kedua didefinisikan setelah equal di tekan
+ math operator hanya dapat dipanggil sekali tapi dapat dipanggil lagi kalau operator ini terhapus 
+ 
+ harus ada variable yang menampung
+
+
+ * */
+
+/*
+ perlu membuat state yang menentukan posisinya ada di mana.
+ state pertama (input firstValue)
+ state kedua (inpur secondValue)
+ 
+ * */
+
+Calculator.screen.value = "";
