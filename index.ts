@@ -1,55 +1,3 @@
-/*
- brain storming
- concept
- so when user click number, then input show the number.
- i need to separate input into 
- - first number 
- - math operator (+, -, x, /)
- - second number
- - equal operator
-
- - number modification operator (%, +/-)
- - operational operator like AC (clear), Del
-
- first and second number is number in format of string so i can stack it on the input
- like 2 + 2 then 22. these string number will parse later and 
- converted into real number data type 
- 
- math operator is string. i cant directly canculate the math with these string (i cant use eval).
- instead we can call function that do math operation that represent those math operator
-
- number modification operator, i should test if i can directly 
- convert -7 or 7% into number data type. if i cant do that i just need function to do that
- 
- operational operator should call function to do what it supose to do. like AC should call
- function to clear all input. dell should delete 1 last input 
-
- equal should do few things
- 1. parse all input into real number, operator, or call function to do operation.
- 2. save last value into variable, clear the screen and show the result on the scren 
- because sometimes calculation result will be used into next canculation.
-
- maybe we can use object to save variable, function/method, and dom object 
- * */
-// create calculator object that contain
-// 1. all dom element that is needed (buttonContainer, screen, equalbutton, clear, del)
-// 2. variable
-// 3. functions
-
-// interface Calculator {
-//   buttonContainer: HTMLDivElement,
-//   screen: HTMLInputElement,
-//   equalButton: HTMLButtonElement,
-//   clearButton: HTMLButtonElement,
-//   deleteButton: HTMLButtonElement,
-//   negativeButton: HTMLButtonElement,
-//   mathOperatorArray: string[],
-//   operationalOperator: string[],
-//   numberModificationOperator: string[],
-//   screenText: string,
-//   clear: Function,
-// }
-
 const Calculator = {
   buttonContainer: document.getElementById("buttonContainer"),
   screen: document.getElementById("screen"),
@@ -66,7 +14,7 @@ const Calculator = {
   isFirstStateHaveNumber: false,
   isSecondStateHaveNumber: false,
 
-  numbers: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+  numbers: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "000"],
   mathOperatorArray: ["+", "-", "x", "÷"],
   operationalOperator: ["AC", "Del"],
   numberModificationOperator: ["%", "+/-"],
@@ -81,6 +29,9 @@ const Calculator = {
       case this.mathOperator == "x":
         return this.firstNumber * this.secondNumber;
       case this.mathOperator == "÷":
+        if (!this.secondNumber) {
+          return -999999999.9;
+        }
         return this.firstNumber / this.secondNumber;
     }
   },
@@ -107,24 +58,40 @@ const Calculator = {
     this.firstNumber = 0;
     this.secondNumber = 0;
     this.state = 0;
-    this.mathOperator = '';
+    this.mathOperator = "";
     this.firstPeriod = false;
     this.secondPeriod = false;
-    this.status()
+    this.isFirstStateHaveNumber = false;
+    this.isSecondStateHaveNumber = false;
+    this.status();
   },
-  
+
   delete() {
     let textLength = this.screen.value.length;
     this.updateValue(this.screen.value.slice(-1), "delete");
     this.screen.value = this.screen.value.slice(0, textLength - 1);
-    this.status()
+    this.status();
   },
-  
+
   status() {
-    console.log(`state: ${this.state}`)
-    console.log(`firstPeriod: ${this.firstPeriod}`)
-    console.log(`secondPeriod: ${this.secondPeriod}`)
-  }
+    console.log(`state: ${this.state}`);
+    console.log(`firstPeriod: ${this.firstPeriod}`);
+    console.log(`secondPeriod: ${this.secondPeriod}`);
+    console.log(`firstNumber: ${this.firstNumber}`);
+    console.log(`secondNumber: ${this.secondNumber}`);
+    console.log(`isFirstStateHaveNumber: ${this.isFirstStateHaveNumber}`);
+    console.log(`isSecondStateHaveNumber: ${this.isSecondStateHaveNumber}`);
+  },
+
+  checkForNumber() {
+    let parsing;
+    if (this.state) {
+      parsing = screen.value.split(this.mathOperator);
+      parsing.forEach((x: string) => {
+        console.log(`ppppp: ${x}`);
+      });
+    }
+  },
 
   updateValue(input: string, action) {
     let inputType = this.checkInputTypes(input);
@@ -146,14 +113,15 @@ const Calculator = {
         let mathOperatorIndex = this.screen.value.indexOf(this.mathOperator);
         let secondNumberText = this.screen.value.slice(mathOperatorIndex + 1);
         this.secondNumber = Number(secondNumberText);
+        let result = this.calculation();
         console.log(`firstNumber: ${this.firstNumber}`);
         console.log(`mathOperator: ${this.mathOperator}`);
         console.log(`secondNumber: ${this.secondNumber}`);
-        let result = this.calculation();
         this.mathOperator = "";
         console.log(`result: ${result}`);
         this.firstNumber = result;
         this.secondNumber = 0;
+        this.isSecondStateHaveNumber = false;
         break;
       case inputType == "period" && action == "insert" && this.state == 0:
         if (!this.firstPeriod) {
@@ -163,9 +131,8 @@ const Calculator = {
       case inputType == "period" && action == "insert" && this.state == 1:
         if (!this.secondPeriod) {
           this.secondPeriod = true;
-        } else if (this.secondPeriod)
-          return;
-          break;
+        } else if (this.secondPeriod) return;
+        break;
       case inputType == "period" && action == "delete" && this.state == 0:
         if (this.firstPeriod) {
           this.firstPeriod = false;
@@ -177,14 +144,18 @@ const Calculator = {
         } else if (!this.secondPeriod) {
           return;
         }
-      case inputType == 'number' && action == 'insert' && this.state == 0:
+      case inputType == "number" && action == "insert" && this.state == 0:
         this.isFirstStateHaveNumber = true;
         break;
-      case inputType == 'number' && action == 'insert' && this.state == 1:
-        this.isSecondStateHaveNumber = true; 
+      case inputType == "number" && action == "insert" && this.state == 1:
+        this.isSecondStateHaveNumber = true;
         break;
     }
   },
+  // lebih baik mengecek kondisi penolakan paling umum terlebih dahulu
+  addTextOnScreen(input: string){
+    switch
+  }
 
   addScreenText(input: string) {
     if (
@@ -194,7 +165,8 @@ const Calculator = {
       this.checkInputTypes(input) !== "period"
     ) {
       if (!this.screen.value) {
-        if (this.checkInputTypes(input) == "mathOperator" || input == "%")
+        if (this.checkInputTypes(input) == "mathOperator") return;
+        if (input == "000" && !this.state && !this.isFirstStateHaveNumber)
           return;
         this.screen.value = this.screen.value + input;
       } else {
@@ -208,13 +180,22 @@ const Calculator = {
             this.screen.value = this.screen.value + input;
           }
         } else if (this.checkInputTypes(input) == "number") {
+          if (input == "000" && this.state && !this.isSecondStateHaveNumber)
+            return;
           this.screen.value = this.screen.value + input;
+          this.updateValue(input, "insert");
+          console.log("number");
         }
       }
     } else if (this.checkInputTypes(input) == "equal") {
       this.updateValue(input, "insert");
+      if ((this.firstNumber = -999999999.9)) {
+        this.screen.value = "error";
+        return;
+      }
       this.screen.value = this.firstNumber.toFixed(2);
       this.secondPeriod = false;
+
       if (this.screen.value.indexOf(".") !== 0) {
         this.firstPeriod = true;
       }
@@ -227,7 +208,7 @@ const Calculator = {
         this.updateValue(input, "insert");
       }
     }
-  this.status();
+    this.status();
   },
 };
 // try to show the input first
@@ -242,6 +223,12 @@ Calculator.buttonContainer.addEventListener("click", (event) => {
     }
   } else Calculator.addScreenText(input);
 });
+
+
+}
+
+
+
 
 Calculator.screen.value = "";
 /*
@@ -268,7 +255,6 @@ Calculator.screen.value = "";
  
  * */
 
-
 /*
  1. logika titik, jika state = 0 maka input period akan menambah first period jika
  state = 1  maka input period akan menambah secondPeriod.
@@ -276,7 +262,6 @@ Calculator.screen.value = "";
  jika firstPeriod = 1 maka input di tolak. begitu pula secondPeriod
  3. menghapus period akan mengurangi first atau secondPeriod
  * */
-
 
 /*
  logika %
@@ -307,13 +292,139 @@ Calculator.screen.value = "";
  jika value sebelumnya adalah - maka harus menghapus -;
  * */
 
-let nam = '-24+35%'
 
+//kita perlu memperjelas logikanya sehingga bisa di baca dengan mudah
+//1. memisahkan antara kondisi dan aksi
+//2. aksi yang rumit perlu dibuatkan fungsi sendiri
+//3. pemisahan aksi (update data, input data, verifikasi data, clear data and clear screen, delete)
+//4. pemisahan antara kondisi yang umum dan kondisi spesifik
+//5. melakukan organisasi dalam object (dom, variable, function)
+//
 
-  let ar = []
-Calculator.mathOperatorArray.forEach((x:string) => {
-  let ev = nam.includes(x)
-  if(ev) ar.push(x);
-})
+const cal = {
+  dom:{
+    screen: document.getElementById('screen'),
+    buttonContainer: document.getElementById("buttonContainer"),
+  },
+  variable: {
+    mathOperator:'',
+    state: 0,
+    firstNumber: 0,
+    secondNumber: 0,
+    isFirstStateHasPeriod:false,
+    isSecondStateHasPeriod: false,
+    isFirstStateHasNumber: false,
+    isSecondStateHasNumber: false,
+    isFirstStateNegative:false,
+    isSecondStateNegative:false,
+  },
+  reference: {
+    mathOperationArray: ['+', '-', 'x', '÷'],
+    numberArray: ['1','2','3','4','5','6', '7', '8', '9', '0'],
+    actionOperationArray: ['=', 'AC', 'Del'],
+    specialInput:['000', '+/-'],
+  },
+ method: {
+    condition:{
+      checkInputType(input: string){
+        switch(true){
+          case cal.reference.mathOperationArray.includes(input):
+            return 'mathOperator';
+          case cal.reference.actionOperationArray.includes(input):
+            return 'actionOperator';
+          case cal.reference.numberArray.includes(input):
+            return 'number';
+          case cal.reference.specialInput.includes(input):
+            return 'specialInput';
+        }
+      },
+      inputRules(input:string, action='-'){
+        let inputType = this.checkInputType(input)
+        switch(true){
+          case action == '-':
+          switch(true){
+              case inputType == 'actionOperator':
+                return this.actionOperatorRules(input)
+              case inputType == 'specialInput':
+                return this.specialInputRules(input)
+            }
+          default:
+            switch(true){
+              case inputType == 'mathOperator':
+                return this.mathOperatorRules(input, action);
+              case inputType == 'number':
+                return this.numberRules(input, action);
+            }
+        }
+      },
 
-  console.log(ar);
+      mathOperatorRules(input:string, action:string){
+        if(action = 'insert'){
+          return this.mathOperatorRulesInsert(input)
+        }
+        else{
+          return this.mathOperatorRulesDelete(input)
+        }
+      },
+      mathOperatorRulesInsert(input: string){},
+      mathOperatorRulesDelete(input: string){},
+
+      actionOperatorRules(input: string){
+        switch(true){
+          case input == '=':
+            cal.method.action.equal();
+            break;
+          case input == 'AC':
+            cal.method.action.clear();
+            break;
+          case input == 'Del':
+            cal.method.action.delete();
+        }
+      }, 
+      numberRules(input: string, action: string) {
+        if(action = 'insert'){
+          this.numberRulesInput(input);
+        }
+        else {
+          this.numberRulesDelete(input);
+        }
+      },
+      numberRulesInput(input:string){
+
+      },
+      numberRulesDelete(input: string){},
+      specialInputRules(input: string){
+        switch(true){
+          case input == '+/-':
+            this.negativePositiveRules();
+            break;
+          case input == '000':
+            this.tripleZeroRules();
+            break;
+        }
+
+      },
+      negativePositiveRules(){},
+      tripleZeroRules(){},
+      updateCondition(){},
+    },
+    action:{
+      calculate(){
+        switch(true){
+          case cal.variable.mathOperator == '+':
+            return cal.variable.firstNumber + cal.variable.secondNumber;
+          case cal.variable.mathOperator == '-':
+            return cal.variable.firstNumber - cal.variable.secondNumber;
+          case cal.variable.mathOperator == 'x':
+            return cal.variable.firstNumber * cal.variable.secondNumber;
+          case cal.variable.mathOperator == '÷':
+            return cal.variable.firstNumber / cal.variable.secondNumber;
+  }
+    },
+      equal(){},
+      delete(){},
+      clear(){},
+      insert(){},
+  },
+}
+}
