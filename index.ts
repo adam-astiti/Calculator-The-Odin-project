@@ -303,8 +303,8 @@ Calculator.screen.value = "";
 
 const cal = {
   dom:{
-    screen: document.getElementById('screen'),
-    buttonContainer: document.getElementById("buttonContainer"),
+    screen: document.getElementById('screen') as HTMLInputElement,
+    buttonContainer: document.getElementById("buttonContainer") as HTMLDivElement,
   },
   variable: {
     mathOperator:'',
@@ -317,6 +317,7 @@ const cal = {
     isSecondStateHasNumber: false,
     isFirstStateNegative:false,
     isSecondStateNegative:false,
+    isMathOperatorApplied: false,
   },
   reference: {
     mathOperationArray: ['+', '-', 'x', '÷'],
@@ -390,7 +391,7 @@ const cal = {
         }
       },
       numberRulesInput(input:string){
-
+        cal.method.action.addToScreen(input)
       },
       numberRulesDelete(input: string){},
       specialInputRules(input: string){
@@ -406,7 +407,75 @@ const cal = {
       },
       negativePositiveRules(){},
       tripleZeroRules(){},
-      updateCondition(){},
+      updateCondition(action:string, ...variables: string[]){
+        function add(condition:string){
+          switch(true){
+            case condition == 'state':
+              cal.variable.state = 1;
+              break;
+            case condition == 'isFirstStateHasNumber':
+              cal.variable.isFirstStateHasNumber  =  true;
+              break;
+            case condition == 'isSecondStateHasNumber':
+              cal.variable.isSecondStateHasNumber = true;
+              break;
+            case condition == 'isFirstStateHasPeriod':
+              cal.variable.isFirstStateHasPeriod = true;
+              break;
+            case condition == 'isSecondStateHasPeriod':
+              cal.variable.isSecondStateHasPeriod = true;
+              break;
+            case condition == 'isFirstStateHasNegative':
+              cal.variable.isFirstStateNegative = true;
+              break;
+            case condition == 'isSecondStateNegative':
+              cal.variable.isSecondStateNegative = true;
+              break;
+            case condition == 'isMathOperatorApplied':
+              cal.variable.isMathOperatorApplied = true;
+          }
+        }
+         function take(condition:string){
+          switch(true){
+            case condition == 'state':
+              cal.variable.state = 0;
+              break;
+            case condition == 'isFirstStateHasNumber':
+              cal.variable.isFirstStateHasNumber  =  false;
+              break;
+            case condition == 'isSecondStateHasNumber':
+              cal.variable.isSecondStateHasNumber = false;
+              break;
+            case condition == 'isFirstStateHasPeriod':
+              cal.variable.isFirstStateHasPeriod = false;
+              break;
+            case condition == 'isSecondStateHasPeriod':
+              cal.variable.isSecondStateHasPeriod = false;
+              break;
+            case condition == 'isFirstStateHasNegative':
+              cal.variable.isFirstStateNegative = false;
+              break;
+            case condition == 'isSecondStateNegative':
+              cal.variable.isSecondStateNegative = false;
+              break;
+            case condition == 'isMathOperatorApplied':
+              cal.variable.isMathOperatorApplied = false;
+              break;
+          }
+        }
+        variables.forEach((variable:string)=>{
+          switch(true){
+            case action == 'add':
+              add(variable);
+              break;
+            case action == 'take':
+              take(variable);
+              break;
+          }
+
+        })
+
+        },
     },
     action:{
       calculate(){
@@ -425,6 +494,37 @@ const cal = {
       delete(){},
       clear(){},
       insert(){},
+      getFromScreen(variable: string){
+        switch(true){
+          case variable == 'firstNumber':
+            return this.firstFromScreen();
+          case variable == 'secondNumber':
+            return this.secondFromScreen();
+          case variable == 'mathOperator':
+            return this.mathOperatorFromScreen();
+          case variable == 'negative':
+            return this.negativeFromScreen()
+        }
+      },
+      firstFromScreen(){},
+      secondFromScreen(){},
+      mathOperatorFromScreen(){},
+      negativeFromScreen(){},
+      addToScreen(input: string) {
+        cal.dom.screen.value += input;
+      },
+      status(){
+        console.log(`state: ${cal.variable.state}`)
+        console.log(`firstNumber: ${cal.variable.firstNumber}`)
+        console.log(`secondNumber: ${cal.variable.secondNumber}`)
+        console.log(`mathOperator: ${cal.variable.mathOperator}`)
+        console.log(`isFirstStateHasNumber: ${cal.variable.isFirstStateHasNumber}`)
+        console.log(`isSecondStateHasNumber: ${cal.variable.isSecondStateHasNumber}`)
+        console.log(`isFirstStateHasPeriod: ${cal.variable.isFirstStateHasPeriod}`)
+        console.log(`isSecondStateHasPeriod: ${cal.variable.isSecondStateHasPeriod}`)
+        console.log(`isFirstStateNegative: ${cal.variable.isFirstStateNegative}`)
+        console.log("------------------------------")
+      },
   },
 }
 }
