@@ -69,8 +69,6 @@ const cal = {
             switch (true) {
               case inputType == "actionOperator":
                 return this.actionOperatorRules(input);
-              case inputType == "specialInput":
-                return this.specialInputRules(input);
             }
           default:
             switch (true) {
@@ -78,6 +76,8 @@ const cal = {
                 return this.mathOperatorRules(input, action);
               case inputType == "number":
                 return this.numberRules(input, action);
+              case inputType == "specialInput":
+                return this.specialInputRules(input, action);
             }
         }
       },
@@ -156,7 +156,7 @@ const cal = {
         cal.method.action.status();
         console.log("numberDel");
       },
-      specialInputRules(input: string) {
+      specialInputRules(input: string, action = "-") {
         switch (true) {
           case input == "+/-":
             this.negativePositiveRules();
@@ -165,16 +165,30 @@ const cal = {
             this.tripleZeroRules(input);
             break;
           case input == ".":
-            this.periodRules(input);
+            this.periodRules(input, action);
             break;
           case input == "0":
-            this.zeroRules(input);
+            this.zeroRules(input, action);
             break;
         }
       },
       negativePositiveRules() {},
       tripleZeroRules(input: string) {},
-      periodRules(input: string) {
+      periodRules(input: string, action = "-") {
+        if (action == "-") {
+          return this.periodRulesInsert(input);
+        } else {
+          return this.periodRulesDelete();
+        }
+      },
+      zeroRules(input: string, action = "-") {
+        if (action == "-") {
+          return this.zeroRulesInsert(input);
+        } else {
+          return this.zeroRulesDelete();
+        }
+      },
+      periodRulesInsert(input: string) {
         if (!cal.variable.state && cal.variable.isFirstStateHasPeriod) return;
         if (cal.variable.state && cal.variable.isSecondStateHasPeriod) return;
 
@@ -182,8 +196,16 @@ const cal = {
         cal.method.action.addToScreen(input);
         cal.method.action.updateCondition("add", periodVariable.period);
         cal.method.action.status();
+        console.log("add period");
       },
-      zeroRules(input: string) {
+      periodRulesDelete() {
+        let periodVariable = cal.method.action.autoVariableNameRouting();
+        cal.method.action.SimpleDelete();
+        cal.method.action.updateCondition("take", periodVariable.period);
+        cal.method.action.status();
+        console.log("delete period");
+      },
+      zeroRulesInsert(input: string) {
         let number;
         if (!cal.variable.state) {
           number = cal.variable.firstNumberText;
@@ -198,7 +220,13 @@ const cal = {
 
         cal.method.action.addToScreen(input);
         cal.method.action.status();
-        console.log("zero");
+        console.log("insert zero");
+      },
+      zeroRulesDelete() {
+        cal.method.action.SimpleDelete();
+        cal.method.action.updateFromTheScreen();
+        cal.method.action.status();
+        console.log("delete zero");
       },
     },
     action: {
@@ -350,8 +378,15 @@ const cal = {
             cal.variable.secondNumberText = splitText[1];
           }
         }
+        // update number variable
         cal.variable.firstNumber = Number(cal.variable.firstNumberText);
         cal.variable.secondNumber = Number(cal.variable.secondNumberText);
+        // update period variable
+        cal.variable.isFirstStateHasPeriod =
+          cal.variable.firstNumberText.includes(".");
+        cal.variable.isSecondStateHasPeriod =
+          cal.variable.secondNumberText.includes(".");
+        // update has number variable
         if (!cal.variable.firstNumber) {
           cal.method.action.updateCondition("take", "isFirstStateHasNumber");
         }
