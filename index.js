@@ -44,6 +44,11 @@ const cal = {
     },
     method: {
         condition: {
+            delete() {
+                let screenText = cal.dom.screen.value;
+                let newInput = screenText.slice(-1);
+                this.inputRules(newInput, "delete");
+            },
             checkInputType(input) {
                 switch (true) {
                     case cal.reference.mathOperationArray.includes(input):
@@ -75,12 +80,12 @@ const cal = {
                         }
                 }
             },
-            mathOperatorRules(input, action) {
-                if ((action = "insert")) {
+            mathOperatorRules(input, action = "-") {
+                if (action == "-") {
                     return this.mathOperatorRulesInsert(input);
                 }
                 else {
-                    return this.mathOperatorRulesDelete(input);
+                    return this.mathOperatorRulesDelete();
                 }
             },
             mathOperatorRulesInsert(input) {
@@ -94,8 +99,15 @@ const cal = {
                 cal.method.action.updateCondition("add", "state");
                 cal.method.action.updateFromTheScreen();
                 cal.method.action.status();
+                console.log("mathOperator insert");
             },
-            mathOperatorRulesDelete(input) { },
+            mathOperatorRulesDelete() {
+                cal.method.action.SimpleDelete();
+                cal.method.action.updateCondition("take", "state");
+                cal.method.action.updateFromTheScreen();
+                cal.method.action.status();
+                console.log("mathOperator del");
+            },
             actionOperatorRules(input) {
                 switch (true) {
                     case input == "=":
@@ -105,15 +117,15 @@ const cal = {
                         cal.method.action.clear();
                         break;
                     case input == "Del":
-                        cal.method.action.delete();
+                        cal.method.condition.delete();
                 }
             },
-            numberRules(input, action) {
-                if ((action = "insert")) {
+            numberRules(input, action = "-") {
+                if (action == "-") {
                     this.numberRulesInput(input);
                 }
                 else {
-                    this.numberRulesDelete(input);
+                    this.numberRulesDelete();
                 }
             },
             numberRulesInput(input) {
@@ -123,8 +135,14 @@ const cal = {
                 cal.method.action.updateFromTheScreen();
                 // buat fungsi yang mendeteksi nilai aktual dari number pada screen;
                 cal.method.action.status();
+                console.log("numberInput");
             },
-            numberRulesDelete(input) { },
+            numberRulesDelete() {
+                cal.method.action.SimpleDelete();
+                cal.method.action.updateFromTheScreen();
+                cal.method.action.status();
+                console.log("numberDel");
+            },
             specialInputRules(input) {
                 switch (true) {
                     case input == "+/-":
@@ -214,7 +232,7 @@ const cal = {
                     }
                 });
             },
-            calculate() {
+            calculate(saveToDivide) {
                 switch (true) {
                     case cal.variable.mathOperator == "+":
                         return cal.variable.firstNumber + cal.variable.secondNumber;
@@ -223,18 +241,55 @@ const cal = {
                     case cal.variable.mathOperator == "x":
                         return cal.variable.firstNumber * cal.variable.secondNumber;
                     case cal.variable.mathOperator == "÷":
-                        return cal.variable.firstNumber / cal.variable.secondNumber;
+                        if (saveToDivide) {
+                            return cal.variable.firstNumber / cal.variable.secondNumber;
+                        }
+                        else {
+                            return null;
+                        }
                 }
             },
-            equal() { },
-            delete() { },
-            clear() { },
+            equal() {
+                const saveToDivide = cal.variable.secondNumber !== 0;
+                let result = this.calculate(saveToDivide);
+                let resultType = typeof result;
+                if ((resultType = "number")) {
+                    this.clear();
+                    cal.dom.screen.value = result.toFixed(2);
+                    this.updateFromTheScreen();
+                }
+                else {
+                    window.alert("Cant divide with zero!");
+                }
+                this.status();
+                console.log("equal");
+            },
+            SimpleDelete() {
+                let screenText = cal.dom.screen.value;
+                let textLength = screenText.length;
+                cal.dom.screen.value = screenText.slice(0, textLength - 1);
+            },
+            clear() {
+                cal.dom.screen.value = "";
+                cal.method.action.updateCondition("take", "state", "isFirstStateHasNumber", "isSecondStateHasNumber", "isFirstStateNegative", "isSecondStateNegative", "isFirstStateHasPeriod", "isSecondStateHasPeriod");
+                cal.method.action.updateFromTheScreen();
+                cal.method.action.status();
+                console.log("clear");
+                //        cal.variable.firstNumber = 0;
+                //        cal.variable.firstNumberText = '';
+                //        cal.variable.secondNumber=0;
+                //        cal.variable.secondNumberText = '';
+                //        cal.variable.mathOperator = '';
+                //        this.updateCondition()
+            },
             insert() { },
             updateFromTheScreen() {
                 let screenText = cal.dom.screen.value;
                 let mathOperator = cal.variable.mathOperator;
                 if (!cal.variable.state) {
                     cal.variable.firstNumberText = screenText;
+                    cal.variable.secondNumberText = "";
+                    cal.variable.mathOperator = "";
                 }
                 else {
                     if (screenText.startsWith("-") && mathOperator == "-") {
@@ -254,6 +309,18 @@ const cal = {
                 }
                 cal.variable.firstNumber = Number(cal.variable.firstNumberText);
                 cal.variable.secondNumber = Number(cal.variable.secondNumberText);
+                if (!cal.variable.firstNumber) {
+                    cal.method.action.updateCondition("take", "isFirstStateHasNumber");
+                }
+                if (!cal.variable.secondNumber) {
+                    cal.method.action.updateCondition("take", "isSecondStateHasNumber");
+                }
+                if (cal.variable.firstNumber) {
+                    cal.method.action.updateCondition("add", "isFirstStateHasNumber");
+                }
+                if (cal.variable.secondNumber) {
+                    cal.method.action.updateCondition("add", "isSecondStateHasNumber");
+                }
             },
             addToScreen(input) {
                 cal.dom.screen.value += input;
@@ -278,6 +345,7 @@ const cal = {
                 console.log(`isFirstStateHasPeriod: ${cal.variable.isFirstStateHasPeriod}`);
                 console.log(`isSecondStateHasPeriod: ${cal.variable.isSecondStateHasPeriod}`);
                 console.log(`isFirstStateNegative: ${cal.variable.isFirstStateNegative}`);
+                console.log(`isSecondStateNegative: ${cal.variable.isSecondStateNegative}`);
                 console.log("------------------------------");
             },
         },
