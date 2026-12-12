@@ -129,6 +129,20 @@ const cal = {
       },
       numberRulesInput(input: string) {
         let varGroupState = cal.method.action.autoVariableNameRouting();
+        let screenText = cal.dom.screen.value;
+
+        let number;
+        if (!cal.variable.state) {
+          number = cal.variable.firstNumberText;
+        } else {
+          number = cal.variable.secondNumberText;
+        }
+        if (screenText.startsWith("0") || screenText.startsWith("-0")) {
+          if (!screenText.startsWith("0.") || !screenText.startsWith("-0.")) {
+            return;
+          }
+        }
+
         cal.method.action.addToScreen(input);
         cal.method.action.updateCondition("add", varGroupState.hasNumber);
         cal.method.action.updateFromTheScreen();
@@ -148,20 +162,44 @@ const cal = {
             this.negativePositiveRules();
             break;
           case input == "000":
-            this.tripleZeroRules();
+            this.tripleZeroRules(input);
             break;
           case input == ".":
-            this.periodRules();
+            this.periodRules(input);
             break;
           case input == "0":
-            this.zeroRules;
+            this.zeroRules(input);
             break;
         }
       },
       negativePositiveRules() {},
-      tripleZeroRules() {},
-      periodRules() {},
-      zeroRules() {},
+      tripleZeroRules(input: string) {},
+      periodRules(input: string) {
+        if (!cal.variable.state && cal.variable.isFirstStateHasPeriod) return;
+        if (cal.variable.state && cal.variable.isSecondStateHasPeriod) return;
+
+        let periodVariable = cal.method.action.autoVariableNameRouting();
+        cal.method.action.addToScreen(input);
+        cal.method.action.updateCondition("add", periodVariable.period);
+        cal.method.action.status();
+      },
+      zeroRules(input: string) {
+        let number;
+        if (!cal.variable.state) {
+          number = cal.variable.firstNumberText;
+        } else {
+          number = cal.variable.secondNumberText;
+        }
+        if (number.startsWith("0") || number.startsWith("-0")) {
+          if (!number.startsWith("0.") || !number.startsWith("-0.")) {
+            return;
+          }
+        }
+
+        cal.method.action.addToScreen(input);
+        cal.method.action.status();
+        console.log("zero");
+      },
     },
     action: {
       updateCondition(action: string, ...variables: string[]) {
@@ -251,9 +289,9 @@ const cal = {
         const saveToDivide = cal.variable.secondNumber !== 0;
         let result = this.calculate(saveToDivide);
         let resultType = typeof result;
-        if ((resultType = "number")) {
+        if (resultType == "number" && result !== null && result !== undefined) {
           this.clear();
-          cal.dom.screen.value = result.toFixed(2);
+          cal.dom.screen.value = result?.toFixed(2) ?? "";
           this.updateFromTheScreen();
         } else {
           window.alert("Cant divide with zero!");
