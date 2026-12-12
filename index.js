@@ -24,6 +24,23 @@ const cal = {
         numberArray: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
         actionOperationArray: ["=", "AC", "Del"],
         specialInput: ["000", "+/-", ".", "0"],
+        variableBasedOnState: {
+            stateOne: {
+                number: "firstNumber",
+                numberText: "firstNumberText",
+                period: "isFirstStateHasPeriod",
+                hasNumber: "isFirstStateHasNumber",
+                negative: "isFirstStateNegative",
+            },
+            stateTwo: {
+                number: "secondNumber",
+                numberText: "secondNumberText",
+                period: "isSecondStateHasPeriod",
+                hasNumber: "isSecondStateHasNumber",
+                negative: "isSecondStateNegative",
+                mathOperator: "mathOperator",
+            },
+        },
     },
     method: {
         condition: {
@@ -66,7 +83,18 @@ const cal = {
                     return this.mathOperatorRulesDelete(input);
                 }
             },
-            mathOperatorRulesInsert(input) { },
+            mathOperatorRulesInsert(input) {
+                let screenText = cal.dom.screen.value;
+                if (!screenText)
+                    return;
+                if (cal.variable.state)
+                    return;
+                cal.method.action.addToScreen(input);
+                cal.variable.mathOperator = input;
+                cal.method.action.updateCondition("add", "state");
+                cal.method.action.updateFromTheScreen();
+                cal.method.action.status();
+            },
             mathOperatorRulesDelete(input) { },
             actionOperatorRules(input) {
                 switch (true) {
@@ -89,7 +117,12 @@ const cal = {
                 }
             },
             numberRulesInput(input) {
+                let varGroupState = cal.method.action.autoVariableNameRouting();
                 cal.method.action.addToScreen(input);
+                cal.method.action.updateCondition("add", varGroupState.hasNumber);
+                cal.method.action.updateFromTheScreen();
+                // buat fungsi yang mendeteksi nilai aktual dari number pada screen;
+                cal.method.action.status();
             },
             numberRulesDelete(input) { },
             specialInputRules(input) {
@@ -114,7 +147,7 @@ const cal = {
             zeroRules() { },
         },
         action: {
-            updateCondition(action, input = "", ...variables) {
+            updateCondition(action, ...variables) {
                 function add(condition) {
                     switch (true) {
                         case condition == "state":
@@ -140,10 +173,6 @@ const cal = {
                             break;
                         case condition == "isMathOperatorApplied":
                             cal.variable.isMathOperatorApplied = true;
-                        case condition == "firstNumberText":
-                            cal.variable.firstNumberText = input;
-                        case condition == "secondNumberText":
-                            cal.variable.secondNumberText = input;
                     }
                 }
                 function take(condition) {
@@ -171,12 +200,6 @@ const cal = {
                             break;
                         case condition == "isMathOperatorApplied":
                             cal.variable.isMathOperatorApplied = false;
-                            break;
-                        case condition == "firstNumberText":
-                            cal.variable.firstNumberText = "";
-                            break;
-                        case condition == "secondNumberText":
-                            cal.variable.secondNumberText = "";
                             break;
                     }
                 }
@@ -214,37 +237,42 @@ const cal = {
                     cal.variable.firstNumberText = screenText;
                 }
                 else {
-                    if (screenText.startsWith("-"))
-                        return;
-                    let splitText = screenText.split(mathOperator);
-                    this.updateCondition("add", splitText[0], "firstNumberText");
-                    this.updateCondition("add", splitText[1], "secondNumberText");
+                    if (screenText.startsWith("-") && mathOperator == "-") {
+                        let fullTextNoMinAtStart = screenText.slice(1);
+                        let indexOfSecondMin = fullTextNoMinAtStart.indexOf("-");
+                        let firstNumberText = screenText.slice(0, indexOfSecondMin);
+                        let secondNumberText = screenText.slice(indexOfSecondMin + 1);
+                        cal.variable.firstNumberText = firstNumberText;
+                        cal.variable.secondNumberText = secondNumberText;
+                    }
+                    // butuh ditambah dengan logika yang menangani - di awal
+                    else {
+                        let splitText = screenText.split(mathOperator);
+                        cal.variable.firstNumberText = splitText[0];
+                        cal.variable.secondNumberText = splitText[1];
+                    }
                 }
+                cal.variable.firstNumber = Number(cal.variable.firstNumberText);
+                cal.variable.secondNumber = Number(cal.variable.secondNumberText);
             },
-            getFromScreen(variable) {
-                switch (true) {
-                    case variable == "firstNumber":
-                        return this.firstFromScreen();
-                    case variable == "secondNumber":
-                        return this.secondFromScreen();
-                    case variable == "mathOperator":
-                        return this.mathOperatorFromScreen();
-                    case variable == "negative":
-                        return this.negativeFromScreen();
-                }
-            },
-            firstFromScreen() { },
-            secondFromScreen() { },
-            mathOperatorFromScreen() { },
-            negativeFromScreen() { },
             addToScreen(input) {
                 cal.dom.screen.value += input;
+            },
+            autoVariableNameRouting() {
+                if (!cal.variable.state) {
+                    return cal.reference.variableBasedOnState.stateOne;
+                }
+                else {
+                    return cal.reference.variableBasedOnState.stateTwo;
+                }
             },
             status() {
                 console.log(`state: ${cal.variable.state}`);
                 console.log(`firstNumber: ${cal.variable.firstNumber}`);
                 console.log(`secondNumber: ${cal.variable.secondNumber}`);
                 console.log(`mathOperator: ${cal.variable.mathOperator}`);
+                console.log(`firstNumberText: ${cal.variable.firstNumberText}`);
+                console.log(`secondNumberText: ${cal.variable.secondNumberText}`);
                 console.log(`isFirstStateHasNumber: ${cal.variable.isFirstStateHasNumber}`);
                 console.log(`isSecondStateHasNumber: ${cal.variable.isSecondStateHasNumber}`);
                 console.log(`isFirstStateHasPeriod: ${cal.variable.isFirstStateHasPeriod}`);
@@ -255,3 +283,14 @@ const cal = {
         },
     },
 };
+cal.dom.screen.value = "";
+cal.dom.buttonContainer.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element))
+        return;
+    const button = target.closest("button");
+    if (!(button instanceof HTMLButtonElement))
+        return;
+    const input = button.value;
+    cal.method.condition.inputRules(input);
+});
