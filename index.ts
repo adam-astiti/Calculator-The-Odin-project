@@ -408,7 +408,8 @@ const cal = {
         let resultType = typeof result;
         if (resultType == "number" && result !== null && result !== undefined) {
           this.clear();
-          cal.dom.screen.value = result?.toFixed(2) ?? "";
+          let roundResult = Math.round(result * 100) / 100;
+          cal.dom.screen.value = String(roundResult);
           this.updateFromTheScreen();
         } else {
           window.alert("Cant divide with zero!");
@@ -463,9 +464,14 @@ const cal = {
             let secondNumberText = parsingSecondNumber;
             cal.variable.firstNumberText = firstNumberText;
             cal.variable.secondNumberText = secondNumberText;
-          }
-          // butuh ditambah dengan logika yang menangani - di awal
-          else {
+          } else if (screenText.split("-").length > 2 && mathOperator == "-") {
+            let operatorIndex = screenText.indexOf("-");
+            let firstNumber = screenText.slice(0, operatorIndex);
+            let secondNumber = screenText.slice(operatorIndex + 1);
+            cal.variable.firstNumberText = firstNumber;
+            cal.variable.secondNumberText = secondNumber;
+            console.log("yeyyyyyyyyy");
+          } else {
             let splitText = screenText.split(mathOperator);
             cal.variable.firstNumberText = splitText[0];
             cal.variable.secondNumberText = splitText[1];
