@@ -181,7 +181,46 @@ const cal = {
                         break;
                 }
             },
-            negativePositiveRules() { },
+            negativePositiveRules() {
+                console.log("negativePositive");
+                let number;
+                let isNegative;
+                let negativeVariable = cal.method.action.autoVariableNameRouting();
+                if (!cal.variable.state) {
+                    number = cal.variable.firstNumberText;
+                    isNegative = cal.variable.isFirstStateNegative;
+                    console.log("state 1");
+                }
+                else {
+                    number = cal.variable.secondNumberText;
+                    isNegative = cal.variable.isSecondStateNegative;
+                    console.log("state 2");
+                }
+                let isPositive = !isNegative;
+                if (isPositive) {
+                    console.log("positive route");
+                    if (number.length)
+                        return;
+                    cal.method.action.addToScreen("-");
+                    cal.method.action.updateCondition("add", negativeVariable.negative);
+                    cal.method.action.status();
+                    cal.method.action.updateFromTheScreen();
+                    cal.method.action.status();
+                    console.log("add negative");
+                    return;
+                }
+                else {
+                    console.log("negative route");
+                    if (number.length !== 1)
+                        return;
+                    cal.method.action.SimpleDelete();
+                    cal.method.action.updateCondition("take", negativeVariable.negative);
+                    cal.method.action.updateFromTheScreen();
+                    cal.method.action.status();
+                    console.log("del negative");
+                    return;
+                }
+            },
             tripleZeroRules(input) {
                 let periodVariable;
                 let number;
@@ -307,7 +346,7 @@ const cal = {
                         case condition == "isSecondStateHasPeriod":
                             cal.variable.isSecondStateHasPeriod = true;
                             break;
-                        case condition == "isFirstStateHasNegative":
+                        case condition == "isFirstStateNegative":
                             cal.variable.isFirstStateNegative = true;
                             break;
                         case condition == "isSecondStateNegative":
@@ -334,7 +373,7 @@ const cal = {
                         case condition == "isSecondStateHasPeriod":
                             cal.variable.isSecondStateHasPeriod = false;
                             break;
-                        case condition == "isFirstStateHasNegative":
+                        case condition == "isFirstStateNegative":
                             cal.variable.isFirstStateNegative = false;
                             break;
                         case condition == "isSecondStateNegative":
@@ -419,8 +458,12 @@ const cal = {
                     if (screenText.startsWith("-") && mathOperator == "-") {
                         let fullTextNoMinAtStart = screenText.slice(1);
                         let indexOfSecondMin = fullTextNoMinAtStart.indexOf("-");
-                        let firstNumberText = screenText.slice(0, indexOfSecondMin);
-                        let secondNumberText = screenText.slice(indexOfSecondMin + 1);
+                        console.log(`index min: ${indexOfSecondMin}`);
+                        let parsingFirstNumber = screenText.slice(0, indexOfSecondMin + 1);
+                        let parsingSecondNumber = screenText.slice(indexOfSecondMin + 2);
+                        console.log(parsingFirstNumber, parsingSecondNumber);
+                        let firstNumberText = parsingFirstNumber;
+                        let secondNumberText = parsingSecondNumber;
                         cal.variable.firstNumberText = firstNumberText;
                         cal.variable.secondNumberText = secondNumberText;
                     }
@@ -439,6 +482,19 @@ const cal = {
                     cal.variable.firstNumberText.includes(".");
                 cal.variable.isSecondStateHasPeriod =
                     cal.variable.secondNumberText.includes(".");
+                // update Negative variable
+                if (cal.variable.firstNumberText.includes("-")) {
+                    cal.method.action.updateCondition("add", "isFirstStateNegative");
+                }
+                else {
+                    cal.method.action.updateCondition("take", "isFirstStateNegative");
+                }
+                if (cal.variable.secondNumberText.includes("-")) {
+                    cal.method.action.updateCondition("add", "isSecondStateNegative");
+                }
+                else {
+                    cal.method.action.updateCondition("take", "isSecondStateNegative");
+                }
                 // update has number variable
                 if (!cal.variable.firstNumber) {
                     cal.method.action.updateCondition("take", "isFirstStateHasNumber");
