@@ -129,7 +129,6 @@ const cal = {
       },
       numberRulesInput(input: string) {
         let varGroupState = cal.method.action.autoVariableNameRouting();
-        let screenText = cal.dom.screen.value;
 
         let number;
         if (!cal.variable.state) {
@@ -137,12 +136,21 @@ const cal = {
         } else {
           number = cal.variable.secondNumberText;
         }
-        if (screenText.startsWith("0") || screenText.startsWith("-0")) {
-          if (!screenText.startsWith("0.") || !screenText.startsWith("-0.")) {
+
+        let zeroCondition = number.startsWith("0") || number.startsWith("-0");
+        if (zeroCondition) {
+          if (number.startsWith("0.") || number.startsWith("-0.")) {
+            cal.method.action.addToScreen(input);
+            cal.method.action.updateCondition("add", varGroupState.hasNumber);
+            cal.method.action.updateFromTheScreen();
+            cal.method.action.status();
+            console.log("insert number");
+            return;
+          } else {
+            console.log("else number");
             return;
           }
         }
-
         cal.method.action.addToScreen(input);
         cal.method.action.updateCondition("add", varGroupState.hasNumber);
         cal.method.action.updateFromTheScreen();
@@ -173,7 +181,37 @@ const cal = {
         }
       },
       negativePositiveRules() {},
-      tripleZeroRules(input: string) {},
+      tripleZeroRules(input: string) {
+        let periodVariable;
+        let number;
+        if (!cal.variable.state) {
+          number = cal.variable.firstNumberText;
+          periodVariable = cal.variable.isFirstStateHasPeriod;
+        } else {
+          number = cal.variable.secondNumberText;
+          periodVariable = cal.variable.isSecondStateHasPeriod;
+        }
+
+        if (!number) return;
+
+        let zeroCondition = number.startsWith("0") || number.startsWith("-0");
+        if (zeroCondition) {
+          if (number.startsWith("0.") || number.startsWith("-0.")) {
+            cal.method.action.addToScreen(input);
+            cal.method.action.updateFromTheScreen();
+            cal.method.action.status();
+            console.log("insert triplezero");
+            return;
+          } else {
+            console.log("else triplezero");
+            return;
+          }
+        }
+        cal.method.action.addToScreen(input);
+        cal.method.action.updateFromTheScreen();
+        cal.method.action.status();
+        console.log("insert triplezero");
+      },
       periodRules(input: string, action = "-") {
         if (action == "-") {
           return this.periodRulesInsert(input);
@@ -195,6 +233,7 @@ const cal = {
         let periodVariable = cal.method.action.autoVariableNameRouting();
         cal.method.action.addToScreen(input);
         cal.method.action.updateCondition("add", periodVariable.period);
+        cal.method.action.updateFromTheScreen();
         cal.method.action.status();
         console.log("add period");
       },
@@ -202,26 +241,40 @@ const cal = {
         let periodVariable = cal.method.action.autoVariableNameRouting();
         cal.method.action.SimpleDelete();
         cal.method.action.updateCondition("take", periodVariable.period);
+        cal.method.action.updateFromTheScreen();
         cal.method.action.status();
         console.log("delete period");
       },
       zeroRulesInsert(input: string) {
+        let periodVariable;
         let number;
         if (!cal.variable.state) {
           number = cal.variable.firstNumberText;
+          periodVariable = cal.variable.isFirstStateHasPeriod;
         } else {
           number = cal.variable.secondNumberText;
+          periodVariable = cal.variable.isSecondStateHasPeriod;
         }
-        if (number.startsWith("0") || number.startsWith("-0")) {
-          if (!number.startsWith("0.") || !number.startsWith("-0.")) {
+
+        let zeroCondition = number.startsWith("0") || number.startsWith("-0");
+        if (zeroCondition) {
+          if (number.startsWith("0.") || number.startsWith("-0.")) {
+            cal.method.action.addToScreen(input);
+            cal.method.action.updateFromTheScreen();
+            cal.method.action.status();
+            console.log("insert zero");
+            return;
+          } else {
+            console.log("else zero");
             return;
           }
         }
-
         cal.method.action.addToScreen(input);
+        cal.method.action.updateFromTheScreen();
         cal.method.action.status();
         console.log("insert zero");
       },
+      // jika number berawal dari 0 atau -0 maka block kecuali kalau setelah nol ada .
       zeroRulesDelete() {
         cal.method.action.SimpleDelete();
         cal.method.action.updateFromTheScreen();
